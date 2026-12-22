@@ -1,0 +1,3 @@
+# Chỉ dùng để tạo nhãn nháp bằng YOLO-pose
+-r requirements.txt
+ultralytics

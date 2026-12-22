@@ -1,0 +1,5 @@
+# Thư viện yêu cầu để train và chạy heatmap
+torch
+torchvision
+opencv-python
+numpy

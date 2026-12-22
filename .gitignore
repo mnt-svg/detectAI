@@ -1,0 +1,8 @@
+videos/
+videos_jump/
+frames/
+frames_test/
+preview/
+__pycache__/
+.venv/
+yolo11m-pose.pt
