@@ -21,10 +21,11 @@ Phần tạo heatmap và nhận biết "trên không" đang phát triển.
 | `src/extractframes.py` | Cắt khung hình từ video |
 | `src/autolabel.py` | Dùng YOLO-pose tạo nhãn nháp (`labels_raw.csv`) |
 | `src/main.py` | Chạy hai bước trên, **không huấn luyện** |
-| `src/review_labels.py` | Sửa nhãn thủ công, lưu `labels.csv` |
+| `src/review_labels.py` | Sửa nhãn thủ công, lưu `labels/<tên>.csv` |
 | `src/model.py` | Cấu trúc mạng |
-| `src/train.py` | Huấn luyện, ưu tiên `labels.csv` nếu có |
+| `src/train.py` | Huấn luyện, gộp nhãn trong `labels/` |
 | `src/check.py` | Vẽ điểm đoán lên ảnh để kiểm tra |
+| `labels/` | Nhãn đã sửa của từng thành viên |
 | `footnet.pt` | Trọng số đã huấn luyện |
 
 YOLO chỉ dùng để tạo nhãn nháp, không dùng khi huấn luyện hay chạy mô hình của nhóm.
@@ -39,16 +40,50 @@ pip install -r requirements-label.txt
 
 `requirements-label.txt` đã bao gồm `requirements.txt`.
 
-## Huấn luyện
+## Dữ liệu
 
-1. Tạo thư mục `videos/` và đặt video vào đó (tên không dấu).
-2. Cắt khung hình: `python src/extractframes.py`
-3. Gán nhãn: `python src/autolabel.py`
+Video và ảnh không đưa lên GitHub. Tải tại: [**(dán link Google Drive)**](https://drive.google.com/drive/folders/1lx3dCaJnXr7hjCSVEn7BRBjvJ_COsCQQ?usp=drive_link)
+
+- Đặt video vào `videos/`, tên không dấu và không trùng nhau (`tran1.mp4`, `tran2.mp4`).
+- Tên ảnh phải khớp với file nhãn: dùng đúng video gốc và đúng nhịp `--every`,
+  hoặc chép sẵn ảnh vào `frames/`.
+
+## Gán nhãn (mỗi thành viên)
+
+1. Cắt khung hình: `python src/extractframes.py`
+2. Tạo nhãn nháp: `python src/autolabel.py`
    Cửa sổ chọn sân hiện ra, click theo thứ tự rồi bấm Enter:
    cột lưới trái, cột lưới phải, góc cuối sân phải, góc cuối sân trái.
-4. Sửa nhãn (nên làm): `python src/review_labels.py`
-5. Huấn luyện: `python src/train.py`
-6. Kiểm tra kết quả: `python src/check.py` (ảnh nằm trong `preview/`)
+3. Sửa nhãn: `python src/review_labels.py <tên>`
 
-**Lưu ý:** mỗi lần chạy `train.py`, `footnet.pt` bị ghi đè và huấn luyện lại từ đầu.
-Muốn giữ bản cũ thì đổi tên file trước khi chạy.
+| Phím | Tác dụng |
+|---|---|
+| `Space` | Đúng, sang ảnh sau |
+| `a` | Bật/tắt "trên không" |
+| Click chuột | Đặt lại điểm chân |
+| `d` | Bỏ ảnh |
+| `b` | Quay lại |
+| `q` | Lưu và thoát |
+
+4. Đưa nhãn lên GitHub:
+
+```bash
+git add labels
+git commit -m "Nhan cua <ten>"
+git pull
+git push
+```
+
+## Huấn luyện
+
+```bash
+git pull
+python src/train.py
+python src/check.py
+```
+
+- `train.py` gộp mọi file `labels/*.csv`, bỏ qua ảnh "trên không".
+  Chưa có file nào thì dùng `labels_raw.csv`.
+- Nếu có cảnh báo thiếu ảnh, hãy bổ sung vào `frames/`.
+- Mỗi lần chạy, mô hình được huấn luyện lại từ trọng số ImageNet và ghi đè `footnet.pt`.
+- Ảnh kiểm tra kết quả nằm trong `preview/`.
