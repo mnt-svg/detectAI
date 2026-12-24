@@ -6,3 +6,5 @@ preview/
 __pycache__/
 .venv/
 yolo11m-pose.pt
+labels_raw.csv
+court.json

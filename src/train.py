@@ -1,7 +1,7 @@
 """Train nhánh tìm chân cho người ở sân gần.
 
 Chạy tại thư mục detectAI:  python src/train.py
-Dùng labels.csv (đã sửa) nếu có, không thì dùng labels_raw.csv.
+Gộp nhãn đã sửa trong labels/*.csv; chưa có thì dùng labels_raw.csv.
 """
 import csv
 import random
@@ -22,16 +22,23 @@ STD = np.array([0.229, 0.224, 0.225], np.float32)
 
 
 def read_labels():
-    path = Path("labels.csv") if Path("labels.csv").exists() else Path("labels_raw.csv")
-    best = {}                                   # mỗi ảnh lấy 1 người tin cậy nhất
-    with open(path, newline="") as f:
-        for row in csv.DictReader(f):
-            if row.get("air") == "1":
-                continue
-            conf = float(row.get("ankle_conf") or 1)
-            if row["image"] not in best or conf > best[row["image"]][2]:
-                best[row["image"]] = (float(row["x"]), float(row["y"]), conf)
-    print(f"Đọc {len(best)} ảnh từ {path}")
+    """Gộp mọi file labels/*.csv; chưa có thì dùng labels_raw.csv."""
+    paths = sorted(Path("labels").glob("*.csv")) or [Path("labels_raw.csv")]
+    best, missing = {}, set()           # mỗi ảnh lấy 1 người tin cậy nhất
+    for path in paths:
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                if row.get("air") == "1":
+                    continue
+                if not Path(row["image"]).exists():
+                    missing.add(row["image"])
+                    continue
+                conf = float(row.get("ankle_conf") or 1)
+                if row["image"] not in best or conf > best[row["image"]][2]:
+                    best[row["image"]] = (float(row["x"]), float(row["y"]), conf)
+    print(f"Đọc {len(best)} ảnh từ: {', '.join(p.name for p in paths)}")
+    if missing:
+        print(f"CẢNH BÁO: thiếu {len(missing)} ảnh trong frames/, đã bỏ qua")
     return sorted((k, v[0], v[1]) for k, v in best.items())
 
 
