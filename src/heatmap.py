@@ -82,7 +82,8 @@ def click_court(cap, fps):
             points.append((x / state["scale"], y / state["scale"]))
 
     state = {"scale": 1.0}
-    cv2.namedWindow("court")
+    cv2.namedWindow("court", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("court", 1100, 620)
     cv2.setMouseCallback("court", on_mouse)
     ok, frame = cap.read()
     while ok:
@@ -222,6 +223,8 @@ def main():
     writer, rows, used, skipped, index = None, [], 0, 0, 0
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
 
+    cv2.namedWindow("heatmap", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("heatmap", 1100, 410)
     while index / fps < args.minutes * 60 and cap.grab():
         index += 1
         if (index - 1) % step:
